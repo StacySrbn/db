@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: cinema-postgres
+    environment:
+      POSTGRES_USER: cinema
+      POSTGRES_PASSWORD: cinema_pass
+      POSTGRES_DB: cinema_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5433:5432"
+
+  cinema-app:
+    build: ./app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://cinema-postgres:5432/cinema_db
+      SPRING_DATASOURCE_USERNAME: cinema
+      SPRING_DATASOURCE_PASSWORD: cinema_pass
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
